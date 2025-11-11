@@ -9050,12 +9050,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       .orderBy(desc(communityPosts.createdAt))
       .limit(500);
     
-    // Get approved user stories
-    const stories = await db.select()
-      .from(userStories)
-      .where(eq(userStories.moderationStatus, 'approved'))
-      .orderBy(desc(userStories.createdAt))
-      .limit(200);
+    // User stories are shown on /community page, not individual pages
+    // So we don't add them to sitemap to avoid 404 errors
     
     const baseUrl = 'https://cararth.com';
     const today = new Date().toISOString().split('T')[0];
@@ -9179,19 +9175,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     <lastmod>${lastMod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-`;
-    });
-
-    // Add approved user stories
-    stories.forEach((story: any) => {
-      const storyUrl = `${baseUrl}/stories/${story.id}`;
-      const lastMod = story.createdAt ? new Date(story.createdAt).toISOString().split('T')[0] : today;
-      sitemap += `  <url>
-    <loc>${storyUrl}</loc>
-    <lastmod>${lastMod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>
 `;
     });
