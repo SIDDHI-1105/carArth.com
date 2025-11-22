@@ -1,9 +1,12 @@
 /**
  * Google Trends Service - Real Search Interest Data Collection
- * 
+ *
  * Replaces AI hallucinations with authentic search interest patterns from Google Trends.
  * Provides 6-month trendlines and regional popularity data for car models.
  */
+
+import dotenv from "dotenv";
+dotenv.config();
 
 import { DatabaseStorage } from './dbStorage.js';
 import type { 

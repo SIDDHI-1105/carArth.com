@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev:*)",
+      "Bash(npm run db:push:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker exec:*)",
+      "Bash(npm install:*)",
+      "Bash(docker stop:*)",
+      "Bash(docker rm:*)",
+      "Bash(docker run:*)",
+      "Bash(npx drizzle-kit:*)",
+      "Bash(docker cp:*)",
+      "Bash(npx tsx:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill /F /PID 12524)",
+      "Bash(taskkill //F //PID 12524)",
+      "Bash(taskkill //F //PID 36892)",
+      "Bash(DATABASE_URL=\"postgresql://neondb_owner:npg_OIWmXtiYd8j5@ep-mute-cake-ahoaterb-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require\" npx tsx:*)",
+      "Bash(npm run check:*)",
+      "Bash(taskkill:*)",
+      "Bash(nul)",
+      "Bash(node check-data.js:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

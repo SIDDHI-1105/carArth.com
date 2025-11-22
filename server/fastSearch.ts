@@ -103,27 +103,10 @@ export class FastSearchService {
     try {
       console.log('⚡ Fast database search with filters:', filters);
       
-      // Get search results from database
+      // Get search results from database (quality filters are now applied at database level)
       let listings = await this.queryListings(filters);
-      
-      // FILTER OUT POOR QUALITY LISTINGS
-      listings = listings.filter(listing => {
-        // Remove listings with "Unknown" model
-        if (listing.model?.toLowerCase().includes('unknown')) return false;
-        
-        // Remove spam/promotional titles
-        if (listing.title?.toLowerCase().includes('finalise the loan') || 
-            listing.title?.toLowerCase().includes('it only takes')) return false;
-        
-        // Remove listings with invalid cities
-        if (listing.city?.toLowerCase().includes('please select') || 
-            listing.city?.toLowerCase().includes('to get the desired')) return false;
-        
-        // Keep valid listings
-        return true;
-      });
-      
-      console.log(`🧹 Filtered to ${listings.length} quality listings (removed spam/unknowns)`);
+
+      console.log(`✅ Retrieved ${listings.length} quality listings from database`);
       
       // DEDUPLICATE LISTINGS - Use URL+portal as unique identifier
       const deduplicatedMap = new Map<string, typeof listings[0]>();

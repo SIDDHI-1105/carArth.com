@@ -1,6 +1,9 @@
-import { 
-  type User, 
-  type InsertUser, 
+import dotenv from 'dotenv';
+dotenv.config();
+
+import {
+  type User,
+  type InsertUser,
   type UpsertUser,
   type Car, 
   type InsertCar, 
@@ -1620,6 +1623,114 @@ export class MemStorage implements IStorage {
 
   async markGscRemovalRequested(originalId: string): Promise<void> {
     // No-op for MemStorage
+  }
+
+  // Cached portal listings - in-memory stubs
+  async createCachedPortalListing(listing: any): Promise<any> {
+    return { id: randomUUID(), ...listing, createdAt: new Date() };
+  }
+
+  async searchCachedPortalListings(filters: any): Promise<any[]> {
+    // Return empty for MemStorage - this should use DatabaseStorage
+    return [];
+  }
+
+  // Seller consent management - in-memory stubs
+  async logSellerConsent(consent: InsertSellerConsentLog): Promise<SellerConsentLog> {
+    return {
+      id: randomUUID(),
+      ...consent,
+      createdAt: new Date()
+    };
+  }
+
+  async getSellerConsent(userId: string): Promise<SellerConsentLog | undefined> {
+    return undefined;
+  }
+
+  async getSellerConsentHistory(userId: string): Promise<SellerConsentLog[]> {
+    return [];
+  }
+
+  async revokeSellerConsent(userId: string, ipAddress: string, userAgent: string): Promise<SellerConsentLog> {
+    return {
+      id: randomUUID(),
+      userId,
+      action: 'revoke',
+      consentGiven: false,
+      purpose: 'syndication',
+      ipAddress,
+      userAgent,
+      createdAt: new Date()
+    };
+  }
+
+  // Deduplication management - in-memory stubs
+  async createDeduplicationResult(result: InsertDeduplicationResult): Promise<DeduplicationResult> {
+    return { id: randomUUID(), ...result, createdAt: new Date() };
+  }
+
+  async getDeduplicationResults(listingId: string): Promise<DeduplicationResult[]> {
+    return [];
+  }
+
+  async getDeduplicationResultByPlatform(listingId: string, platform: string): Promise<DeduplicationResult | undefined> {
+    return undefined;
+  }
+
+  // Syndication execution management - in-memory stubs
+  async createSyndicationLog(log: InsertSyndicationExecutionLog): Promise<SyndicationExecutionLog> {
+    return { id: randomUUID(), ...log, createdAt: new Date(), updatedAt: new Date() };
+  }
+
+  async updateSyndicationLog(id: string, updates: Partial<SyndicationExecutionLog>): Promise<SyndicationExecutionLog | undefined> {
+    return undefined;
+  }
+
+  async getSyndicationLogs(listingId: string): Promise<SyndicationExecutionLog[]> {
+    return [];
+  }
+
+  async getSyndicationLogsByPlatform(platform: string, options?: { limit?: number; status?: string }): Promise<SyndicationExecutionLog[]> {
+    return [];
+  }
+
+  async getSyndicationLogsBySeller(sellerId: string): Promise<SyndicationExecutionLog[]> {
+    return [];
+  }
+
+  async getFailedSyndications(options?: { limit?: number }): Promise<SyndicationExecutionLog[]> {
+    return [];
+  }
+
+  // External API audit management - in-memory stubs
+  async logExternalApiCall(log: InsertExternalApiAuditLog): Promise<ExternalApiAuditLog> {
+    return { id: randomUUID(), ...log, createdAt: new Date() };
+  }
+
+  async getApiAuditLogs(options?: {
+    apiProvider?: string;
+    operationType?: string;
+    userId?: string;
+    listingId?: string;
+    isError?: boolean;
+    limit?: number;
+  }): Promise<ExternalApiAuditLog[]> {
+    return [];
+  }
+
+  async getApiAuditStats(provider: string): Promise<{
+    totalCalls: number;
+    errorCount: number;
+    totalCost: number;
+    avgResponseTime: number;
+  }> {
+    return {
+      totalCalls: 0,
+      errorCount: 0,
+      totalCost: 0,
+      avgResponseTime: 0
+    };
   }
 }
 

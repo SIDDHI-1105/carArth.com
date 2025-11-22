@@ -81,7 +81,7 @@ export function AuthDialog({ trigger, defaultTab = 'login' }: AuthDialogProps) {
       <DialogTrigger asChild>
         {trigger || (
           <Button 
-            className="w-full sm:w-auto btn-metallic px-6 py-3 sm:py-2 text-base md:text-lg font-semibold"
+            className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-6 py-2 font-semibold shadow-md hover:shadow-lg transition-all"
             data-testid="button-login"
           >
             <LogIn className="w-4 h-4 mr-2" />

@@ -1,5 +1,7 @@
-import { drizzle } from "drizzle-orm/neon-http";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
+import { drizzle as drizzlePostgres } from "drizzle-orm/postgres-js";
 import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import { eq, and, sql, gte, lte, ilike, desc, asc, count, inArray } from "drizzle-orm";
 import { 
   cars, 
@@ -102,7 +104,7 @@ export interface OptimizedSearchFilters {
 }
 
 export class DatabaseStorage implements IStorage {
-  public db: ReturnType<typeof drizzle>;
+  public db: ReturnType<typeof drizzleNeon> | ReturnType<typeof drizzlePostgres>;
   private cache: Map<string, { data: any; expiry: number }> = new Map();
   private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
@@ -110,10 +112,19 @@ export class DatabaseStorage implements IStorage {
     if (!process.env.DATABASE_URL) {
       throw new Error('DATABASE_URL is required for DatabaseStorage');
     }
-    
-    const sql = neon(process.env.DATABASE_URL);
-    this.db = drizzle(sql);
-    logError({ message: 'PostgreSQL Database Storage initialized', statusCode: 200 }, 'DatabaseStorage initialization');
+
+    // Use postgres-js for local databases, neon-http for Neon
+    const isLocal = process.env.DATABASE_URL.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1');
+
+    if (isLocal) {
+      const client = postgres(process.env.DATABASE_URL);
+      this.db = drizzlePostgres(client);
+      logError({ message: 'Local PostgreSQL Database Storage initialized', statusCode: 200 }, 'DatabaseStorage initialization');
+    } else {
+      const sql = neon(process.env.DATABASE_URL);
+      this.db = drizzleNeon(sql);
+      logError({ message: 'Neon PostgreSQL Database Storage initialized', statusCode: 200 }, 'DatabaseStorage initialization');
+    }
   }
 
   // Cache management
@@ -1296,6 +1307,18 @@ export class DatabaseStorage implements IStorage {
 
     // Build WHERE conditions
     const conditions = [];
+
+    // QUALITY FILTERS - Filter out poor quality listings at database level
+    // Remove listings with "Unknown" model
+    conditions.push(sql`LOWER(${cachedPortalListings.model}) NOT LIKE '%unknown%'`);
+
+    // Remove spam/promotional titles
+    conditions.push(sql`(LOWER(${cachedPortalListings.title}) NOT LIKE '%finalise the loan%'
+      AND LOWER(${cachedPortalListings.title}) NOT LIKE '%it only takes%')`);
+
+    // Remove listings with invalid cities
+    conditions.push(sql`(LOWER(${cachedPortalListings.city}) NOT LIKE '%please select%'
+      AND LOWER(${cachedPortalListings.city}) NOT LIKE '%to get the desired%')`);
 
     if (filters.make) {
       conditions.push(ilike(cachedPortalListings.brand, `%${filters.make}%`));
